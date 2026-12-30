@@ -115,7 +115,11 @@ const select = tv({
       'text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground',
       'focus-visible:ring-2 focus-visible:ring-ring/50',
     ],
-    empty: 'select-empty px-3 py-4 text-center text-muted-foreground text-sm',
+    // The EmptyState brings its own padding; anything else given here does not.
+    empty: [
+      'select-empty text-center text-muted-foreground text-sm',
+      'not-has-[>.empty-state]:px-3 not-has-[>.empty-state]:py-4',
+    ],
     groupLabel:
       'select-group-label px-2.5 py-1.5 font-medium text-muted-foreground text-xs',
     item: [
@@ -458,6 +462,18 @@ type ResolvedSelectProps<T, InputValue, OutputValue> = WithoutSelectData<
   options: T[]
 }
 
+// Words alone get the icon and the centre; a node is drawn as it was given.
+function SelectEmpty({ emptySection }: { emptySection?: React.ReactNode }) {
+  const labels = useTuryMessages()
+  const content = emptySection ?? labels.select.empty
+
+  return typeof content === 'string' ? (
+    <EmptyState icon={<Search />} size="sm" title={content} />
+  ) : (
+    content
+  )
+}
+
 /**
  * The states of a read collapse into the props the field already has.
  *
@@ -500,6 +516,7 @@ function useSelectData<T, InputValue, OutputValue>(
       emptySection: rest.notFoundSection ?? (
         <EmptyState
           description={spokenOr(outcome.reason, labels.notFound.reason)}
+          icon={<Search />}
           size="sm"
           title={labels.notFound.title}
         />
@@ -888,7 +905,7 @@ function SinglePrimitiveSelect<
             >
               {options.length === 0 && (
                 <div className={empty()} data-testid="select-empty">
-                  {emptySection ?? labels.select.empty}
+                  <SelectEmpty emptySection={emptySection} />
                 </div>
               )}
               {grouped.map(({ group, items }) => (
@@ -1366,7 +1383,7 @@ function SingleSearchableSelect<
               {creator.position === 'top' ? createRow : null}
               {filteredOptions.length === 0 && !creator.offered && (
                 <div className={empty()} data-testid="select-empty">
-                  {emptySection ?? labels.select.empty}
+                  <SelectEmpty emptySection={emptySection} />
                 </div>
               )}
               {grouped.map(({ group, items }, groupIndex) => (
@@ -1827,7 +1844,7 @@ function MultipleSelect<T, InputValue = string, OutputValue = InputValue>({
               {creator.position === 'top' ? createRow : null}
               {filteredOptions.length === 0 && !creator.offered && (
                 <div className={empty()} data-testid="select-empty">
-                  {emptySection ?? labels.select.empty}
+                  <SelectEmpty emptySection={emptySection} />
                 </div>
               )}
               {grouped.map(({ group, items }) => (

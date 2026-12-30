@@ -15,7 +15,8 @@
  *   type into that also keeps what did not match is a Select with one more row
  * - Infinite scroll: triggers onLoadMore when scrolling near bottom
  * - renderOption/renderValue allow custom rendering of items and selected display
- * - Empty state: shows emptySection content when no options match
+ * - Empty state: shows emptySection when no options match; a plain text gets
+ *   the icon and the centre of an EmptyState, a node is drawn as given
  * - `outcome` is the alternative to `options`: it carries the states of a
  *   remote read and the field paints them inside its own popup, because a
  *   select is a field and a form must survive its options failing to load;

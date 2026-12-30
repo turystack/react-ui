@@ -347,6 +347,25 @@ describe('Select mode single', () => {
     expect(await screen.findByText('No options found')).toBeInTheDocument()
   })
 
+  it('draws a plain text as an empty state with its icon', async () => {
+    render(
+      <Select
+        emptySection="Nothing in season"
+        mode="single"
+        optionLabel="name"
+        optionValue="id"
+        options={[]}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('combobox'))
+
+    const empty = await screen.findByTestId('empty-state')
+
+    expect(empty).toHaveTextContent('Nothing in season')
+    expect(empty.querySelector('svg')).toBeInTheDocument()
+  })
+
   it('shows the empty section given for an empty list', async () => {
     render(
       <Select
