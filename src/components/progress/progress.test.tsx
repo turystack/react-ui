@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { stubInView } from '../../../tests/support/in-view'
 import { Progress, progressStyles } from './progress'
 
 describe('Progress', () => {
@@ -237,5 +238,32 @@ describe('Progress axes', () => {
       'data-size',
       'sm',
     )
+  })
+})
+
+describe('Progress animateOnView', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('says its value from the start, and fills up when it is seen', () => {
+    const inView = stubInView()
+
+    render(<Progress animateOnView value={65} />)
+    const bar = screen.getByRole('progressbar')
+
+    expect(bar).toHaveAttribute('aria-valuenow', '65')
+    expect(bar).toHaveAttribute('data-reveal', 'waiting')
+    inView.show([bar])
+    expect(bar).toHaveAttribute('data-reveal', 'shown')
+  })
+
+  it('waits for nothing unless it is asked to', () => {
+    const inView = stubInView()
+
+    render(<Progress value={65} />)
+
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute('data-reveal')
+    expect(inView.watched()).toEqual([])
   })
 })

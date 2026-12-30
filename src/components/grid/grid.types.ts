@@ -70,7 +70,7 @@ export type GridResponsive<T> = {
 /** Column counts per Tailwind breakpoint, mobile-first; a missing base is 1. */
 export type GridColumnsResponsive = GridResponsive<GridColumns>
 
-export type GridGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+export type GridGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
 export type GridAlign = 'start' | 'center' | 'end' | 'stretch'
 

@@ -450,3 +450,22 @@ describe('Grid.Item order', () => {
     )
   })
 })
+
+describe('Grid gap', () => {
+  it('has a step of its own for each token, up to the bands of a public page', () => {
+    const steps = ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const
+
+    render(
+      steps.map((gap) => (
+        <Grid gap={gap} key={gap}>
+          {gap}
+        </Grid>
+      )),
+    )
+
+    expect(
+      new Set(screen.getAllByTestId('grid-root').map((grid) => grid.className))
+        .size,
+    ).toBe(steps.length)
+  })
+})

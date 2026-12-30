@@ -802,4 +802,18 @@ describe('Accordion.Item disabledReason, edge cases', () => {
     expect(pix()).toHaveFocus()
     expect(pix()).toHaveAccessibleDescription(reason)
   })
+
+  it('keeps the closed answers in the page, hidden, when asked to', () => {
+    render(
+      <Accordion keepMounted type="single">
+        <Accordion.Item value="refund">
+          <Accordion.Trigger>Refund</Accordion.Trigger>
+          <Accordion.Content>Within seven days</Accordion.Content>
+        </Accordion.Item>
+      </Accordion>,
+    )
+
+    expect(screen.getByText('Within seven days')).toBeInTheDocument()
+    expect(screen.getByText('Within seven days')).not.toBeVisible()
+  })
 })

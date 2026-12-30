@@ -113,6 +113,10 @@ const styles = tv({
       light: {
         statusBar: 'text-[oklch(97.5%_0.004_250)]',
       },
+      // The shape of a capture, so the picture fills the screen and stops there.
+      none: {
+        screen: 'aspect-[1206/2622]',
+      },
     },
   },
 })
@@ -220,7 +224,9 @@ function PhoneFrame({
   } = styles({
     floating,
     size,
+    statusBar,
   })
+  const isCapture = statusBar === 'none'
   const indicator = <span aria-hidden className={homeIndicator()} />
 
   return (
@@ -246,7 +252,7 @@ function PhoneFrame({
         <div className={rim()}>
           <div className={glass()}>
             <div className={screen()}>
-              <StatusBar statusBar={statusBar} />
+              {isCapture ? null : <StatusBar statusBar={statusBar} />}
               <span aria-hidden className={camera()}>
                 <span className={cameraLens()} />
               </span>
@@ -254,7 +260,9 @@ function PhoneFrame({
                 {children}
               </div>
               {floating ? (
-                indicator
+                isCapture ? null : (
+                  indicator
+                )
               ) : (
                 <div className={footerSlot()} data-testid="phone-frame-footer">
                   {footer}

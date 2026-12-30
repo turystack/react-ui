@@ -52,6 +52,8 @@ const styles = tv({
       'row-reverse': 'flex-row-reverse',
     },
     gap: {
+      '2xl': 'gap-16',
+      '3xl': 'gap-24',
       lg: 'gap-6',
       md: 'gap-4',
       none: 'gap-0',

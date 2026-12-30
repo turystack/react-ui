@@ -21,12 +21,16 @@
  *   sit on: `auto` (default) takes the screen's text colour and follows the
  *   colour scheme; `light` is for a photo or a dark cover, `dark` for a light
  *   one
+ * - `statusBar="none"` is for a screenshot of a real phone: the picture already
+ *   has its own clock, battery and indicator, so the frame draws none, and the
+ *   screen takes the shape of a capture
  * - `size` caps the width: sm (15rem) shares a column with something else,
  *   md (17rem, default), lg (20rem) stands alone
  * - The metal and the glass are the same in every scheme and theme: the phone
  *   is an object in the page. Only its screen is themed
- * - `ariaLabel` is required: the phone is a region named by it, and reads as
- *   its content alone; the frame, the clock and the indicator are decoration
+ * - With `ariaLabel` the phone is a region named by it; without it the
+ *   content speaks for itself, as a screenshot with its own alt does. The
+ *   frame, the clock and the indicator are decoration
  *
  * Implementation:
  * - A container query unit (`cqi`) sets the font size every part is measured
@@ -34,17 +38,18 @@
  * - <PhoneFrame ariaLabel="How it looks in the app" footer={<BuyBar />} statusBar="light">
  *     <Cover /><Details />
  *   </PhoneFrame>
+ * - <PhoneFrame ariaLabel="The home screen" statusBar="none"><Image … /></PhoneFrame>
  *
  * Dependencies: none
  */
 
 export type PhoneFrameSize = 'sm' | 'md' | 'lg'
 
-export type PhoneFrameStatusBar = 'auto' | 'light' | 'dark'
+export type PhoneFrameStatusBar = 'auto' | 'light' | 'dark' | 'none'
 
 export type PhoneFrameProps = {
-  ariaLabel: string // accessible name of the screen — what it shows (required)
+  ariaLabel?: string // accessible name of the screen; without it the frame is only a drawing
   footer?: React.ReactNode // held at the bottom of the screen, over the home indicator
   size?: PhoneFrameSize // width it stops at; default md
-  statusBar?: PhoneFrameStatusBar // colour of the clock and battery; default auto, the screen's text
+  statusBar?: PhoneFrameStatusBar // colour of the clock and battery; default auto, the screen's text; none for a screenshot
 }

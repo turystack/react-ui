@@ -206,7 +206,7 @@ const styles = tv({
 // ---------------------------------------------------------------------------
 
 function FormRoot(properties: PropsWithChildren<FormProps>) {
-  const { children, gap, id, onSubmit } = useComponentDefaults(
+  const { children, gap, id, noValidate, onSubmit } = useComponentDefaults(
     'Form',
     properties,
   )
@@ -215,7 +215,12 @@ function FormRoot(properties: PropsWithChildren<FormProps>) {
   })
 
   return (
-    <form className={root()} id={id} onSubmit={onSubmit}>
+    <form
+      className={root()}
+      id={id}
+      noValidate={noValidate}
+      onSubmit={onSubmit}
+    >
       {children}
     </form>
   )

@@ -14,6 +14,7 @@ const STATUS_BARS: Record<PhoneFrameStatusBar, true> = {
   auto: true,
   dark: true,
   light: true,
+  none: true,
 }
 
 function phone(name = 'How it looks in the app') {
@@ -112,5 +113,30 @@ describe('PhoneFrame', () => {
 
     expect(phone()).toHaveAttribute('data-size', 'md')
     expect(phone()).toHaveAttribute('data-status-bar', 'auto')
+  })
+})
+
+describe('PhoneFrame with a screenshot', () => {
+  it('draws no clock and no indicator over the picture, which has its own', () => {
+    const { container } = render(
+      <PhoneFrame ariaLabel="The home screen" statusBar="none">
+        <img alt="The home screen" src="/home.png" />
+      </PhoneFrame>,
+    )
+
+    expect(screen.queryByText('9:41')).toBeNull()
+    expect(container.querySelector('.phone-frame-home-indicator')).toBeNull()
+    expect(screen.getByRole('img')).toBeInTheDocument()
+  })
+
+  it('is no region of its own without a name', () => {
+    render(
+      <PhoneFrame statusBar="none">
+        <img alt="The home screen" src="/home.png" />
+      </PhoneFrame>,
+    )
+
+    expect(screen.queryByRole('region')).toBeNull()
+    expect(screen.getByRole('img', { name: 'The home screen' })).toBeVisible()
   })
 })

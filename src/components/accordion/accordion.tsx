@@ -37,6 +37,17 @@ const AccordionContext = createContext<AccordionContextValue>({})
 const AccordionItemReasonContext = createContext<string | undefined>(undefined)
 
 const accordion = tv({
+  // The large title's line is taller than the chevron: centre it on the first.
+  compoundVariants: [
+    {
+      class: {
+        triggerIconDown: 'mt-1',
+        triggerIconUp: 'mt-1',
+      },
+      size: 'lg',
+      twoLine: false,
+    },
+  ],
   defaultVariants: {
     bordered: false,
     indicator: 'chevron',
@@ -130,6 +141,7 @@ function AccordionRoot({
   children,
   headingLevel,
   indicator = 'chevron',
+  keepMounted,
   size = 'md',
   ...properties
 }: PropsWithChildren<AccordionProps>) {
@@ -210,6 +222,7 @@ function AccordionRoot({
           indicator,
           size,
         })}
+        keepMounted={keepMounted}
         multiple={multiple}
         onValueChange={handleValueChange}
         value={value}

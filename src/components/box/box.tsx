@@ -11,6 +11,10 @@ export const styles = tv({
       card: 'bg-card',
       muted: 'bg-muted',
     },
+    fade: {
+      bottom: '[mask-image:linear-gradient(to_bottom,black_70%,transparent)]',
+      top: '[mask-image:linear-gradient(to_top,black_70%,transparent)]',
+    },
     grow: {
       true: 'flex-grow',
     },
@@ -69,6 +73,19 @@ export const styles = tv({
       sm: 'py-2',
       xl: 'py-8',
       xs: 'py-1',
+    },
+    // Only read when absolute.
+    placement: {
+      bottom: 'bottom-0 left-1/2 -translate-x-1/2',
+      'bottom-left': 'bottom-0 left-0',
+      'bottom-right': 'right-0 bottom-0',
+      center: 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
+      fill: 'inset-0',
+      left: 'top-1/2 left-0 -translate-y-1/2',
+      right: 'top-1/2 right-0 -translate-y-1/2',
+      top: 'top-0 left-1/2 -translate-x-1/2',
+      'top-left': 'top-0 left-0',
+      'top-right': 'top-0 right-0',
     },
     // Sticky sits above the content it scrolls over (z-30) and below the
     // app chrome — Layout.Footer is z-40 and Layout.Header z-50.
@@ -158,8 +175,11 @@ function useHeaderOffset(active: boolean) {
 }
 
 function Box({
+  ariaLabel,
   bg,
   children,
+  component = 'div',
+  fade,
   grow,
   hideAbove,
   hideBelow,
@@ -170,6 +190,7 @@ function Box({
   padding,
   paddingX,
   paddingY,
+  placement,
   position,
   rounded,
   textAlign,
@@ -177,11 +198,15 @@ function Box({
 }: PropsWithChildren<BoxProps>) {
   const stickyOffset = position === 'sticky' ? (offset ?? 'none') : undefined
   const ref = useHeaderOffset(stickyOffset === 'header')
+  // Typed as one of them: a union of elements has no ref they all take.
+  const Component = component as 'div'
 
   return (
-    <div
+    <Component
+      aria-label={ariaLabel}
       className={styles({
         bg,
+        fade,
         grow,
         hideAbove,
         hideBelow,
@@ -190,6 +215,7 @@ function Box({
         padding,
         paddingX,
         paddingY,
+        placement: position === 'absolute' ? placement : undefined,
         position,
         rounded,
         stickyOffset,
@@ -201,7 +227,7 @@ function Box({
       ref={ref}
     >
       {children}
-    </div>
+    </Component>
   )
 }
 

@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { stubInView } from '../../../tests/support/in-view'
 import { Timeline } from './timeline'
 
 describe('Timeline', () => {
@@ -180,5 +181,80 @@ describe('Timeline', () => {
       expect(screen.getByTestId('timeline-group')).toHaveClass('pb-3')
       expect(screen.getByTestId('timeline-group')).not.toHaveClass('pb-6')
     })
+  })
+})
+
+describe('Timeline metaPlacement', () => {
+  function readingOrder(metaPlacement?: 'below' | 'left') {
+    render(
+      <Timeline metaPlacement={metaPlacement}>
+        <Timeline.Item meta="14:20" title="Left the beach" />
+      </Timeline>,
+    )
+
+    return screen.getByTestId('timeline-item').textContent
+  }
+
+  it('puts the time after the title', () => {
+    expect(readingOrder()).toBe('Left the beach14:20')
+  })
+
+  it('puts the time first when it is at the left', () => {
+    expect(readingOrder('left')).toBe('14:20Left the beach')
+  })
+
+  it('keeps the column for an entry with no time, so the line stays straight', () => {
+    render(
+      <Timeline metaPlacement="left">
+        <Timeline.Item meta="14:20" title="Left the beach" />
+        <Timeline.Item title="No news" />
+      </Timeline>,
+    )
+
+    expect(screen.getAllByTestId('timeline-meta')).toHaveLength(2)
+  })
+})
+
+describe('Timeline animateOnView', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('draws the entries in one after the other, and says them all from the start', () => {
+    const inView = stubInView()
+
+    render(
+      <Timeline animateOnView>
+        <Timeline.Item title="Left the beach" />
+        <Timeline.Item title="Back" />
+      </Timeline>,
+    )
+    const items = screen.getAllByTestId('timeline-item')
+
+    expect(screen.getByText('Back')).toBeInTheDocument()
+    expect(items[0]).toHaveAttribute('data-reveal', 'waiting')
+
+    inView.show(items)
+
+    for (const item of items) {
+      expect(item).toHaveAttribute('data-reveal', 'shown')
+    }
+    expect(
+      screen
+        .getAllByTestId('timeline-marker')
+        .map((marker) => marker.style.transitionDelay),
+    ).toEqual(['', '150ms'])
+  })
+
+  it('waits for nothing unless it is asked to', () => {
+    const inView = stubInView()
+
+    render(
+      <Timeline>
+        <Timeline.Item title="Left the beach" />
+      </Timeline>,
+    )
+
+    expect(inView.watched()).toEqual([])
   })
 })

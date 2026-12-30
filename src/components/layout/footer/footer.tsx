@@ -35,6 +35,10 @@ const styles = tv({
       },
     },
     size: {
+      // A block, so what is inside takes the whole width.
+      auto: {
+        footer: 'block h-auto',
+      },
       lg: {
         footer: 'h-16',
       },

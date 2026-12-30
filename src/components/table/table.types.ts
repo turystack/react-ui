@@ -54,6 +54,9 @@
  * - activeKey marks the row currently open elsewhere (a side preview in a
  *   split view): highlighted and exposed as aria-current="true". It is not
  *   selection — the checkboxes stay independent
+ * - groupBy writes a heading row over each run of rows of one group ("For the
+ *   shop", "For the club"). It does not sort: the rows arrive in group order,
+ *   and the heading stays in view while the table scrolls sideways
  * - Empty state renders emptySection when items array is empty
  * - `outcome` is the alternative to `items` + `loading`: it carries the
  *   states of a remote read, and the table paints all of them itself —
@@ -126,6 +129,7 @@ export type TableBaseProps<T> = {
   hidePagination?: boolean // hides pagination even if configured
   density?: TableDensity // row spacing; compact = dense rows
   activeKey?: string | number // key of the row open in a side preview; highlighted + aria-current
+  groupBy?: (row: T) => string // the group a row belongs to; a heading row opens each one
   loadingRows?: number // skeleton rows drawn while an outcome is pending
   loadingCell?: (
     column: TableColumns<T>[number],

@@ -76,6 +76,11 @@ const styles = tv({
     container:
       'table-container relative w-full min-w-0 overflow-x-auto overflow-y-hidden rounded-md border',
     emptyCell: 'table-empty-cell p-8 text-center text-muted-foreground',
+    groupHead:
+      'table-group-head bg-muted/40 text-left font-medium text-foreground',
+    // Beside the edge it starts from, however far the columns have scrolled.
+    groupLabel: 'table-group-label sticky left-2 inline-block',
+    groupRow: 'table-group-row border-b',
     head: 'table-head overflow-x-clip whitespace-nowrap px-2 align-middle font-medium text-foreground [&:has([role=checkbox])]:pr-0',
     /**
      * The header's text, cut with an ellipsis rather than painted over the
@@ -123,10 +128,12 @@ const styles = tv({
     density: {
       compact: {
         cell: 'px-2 py-1',
+        groupHead: 'px-2 py-1',
         head: 'h-8',
       },
       default: {
         cell: 'p-2',
+        groupHead: 'p-2',
         head: 'h-10',
       },
     },
@@ -152,6 +159,7 @@ function Table<T>(tableProperties: TableProps<T>) {
     deniedSection,
     emptySection,
     errorSection,
+    groupBy,
     hidePagination,
     itemKey,
     items,
@@ -179,6 +187,9 @@ function Table<T>(tableProperties: TableProps<T>) {
     cellText,
     container,
     emptyCell,
+    groupHead,
+    groupLabel,
+    groupRow,
     head,
     headLabel,
     header,
@@ -451,8 +462,12 @@ function Table<T>(tableProperties: TableProps<T>) {
       const activeKeyText =
         activeKey === undefined ? undefined : String(activeKey)
       const isActive = activeKeyText !== undefined && activeKeyText === key
+      const group = groupBy?.(item)
+      const opensGroup =
+        group !== undefined &&
+        (index === 0 || groupBy?.(rows[index - 1]) !== group)
 
-      return (
+      const itemRow = (
         <tr
           aria-current={isActive ? 'true' : undefined}
           className={row({
@@ -504,6 +519,24 @@ function Table<T>(tableProperties: TableProps<T>) {
             </Fragment>
           ))}
         </tr>
+      )
+
+      return opensGroup ? (
+        <Fragment key={key}>
+          <tr className={groupRow()}>
+            <th
+              className={groupHead()}
+              colSpan={totalColumns}
+              data-testid="table-group-head"
+              scope="colgroup"
+            >
+              <span className={groupLabel()}>{group}</span>
+            </th>
+          </tr>
+          {itemRow}
+        </Fragment>
+      ) : (
+        itemRow
       )
     })
   }

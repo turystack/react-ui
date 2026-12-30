@@ -29,14 +29,22 @@
  *   first sticky or fixed `.layout-header`/`<header>`, measured and followed
  *   as it resizes, the same header AnchorNav clears. Before it is measured
  *   (server render) it sits at the default Layout.Header height
+ * - placement (absolute only) says where in the positioned parent it sits: a
+ *   corner, the middle of an edge, the center, or fill, the whole parent
+ * - fade dissolves one edge of the content into what is behind it (top or
+ *   bottom), for a picture that runs out of its band
+ * - component renders the element the block is (a section, a nav, an article)
+ *   instead of a div; a landmark takes its name from ariaLabel
  * - All values use design tokens (not arbitrary values)
  *
  * Implementation:
  * - tailwind-variants (tv) mapping each prop to corresponding Tailwind classes
- * - Renders a <div> with computed className
+ * - Renders the `component` element, a <div> by default, with computed className
  * - <Box bg="muted" padding="md" rounded="lg">Content</Box>
  * - <Box bg="background" offset="header" paddingY="sm" position="sticky">Filters</Box>
  * - <Box hideAbove="md"><MenuButton /></Box>
+ * - <Box ariaLabel="Plans" component="section" id="plans" paddingY="3xl">…</Box>
+ * - <Box position="relative"><Photo /><Box placement="bottom-left" position="absolute">…</Box></Box>
  *
  * Dependencies: none (CSS utility; offset="header" measures the sticky header)
  */
@@ -63,6 +71,30 @@ export type BoxPosition = 'static' | 'relative' | 'absolute' | 'sticky'
 
 export type BoxOffset = 'none' | 'header'
 
+export type BoxPlacement =
+  | 'fill'
+  | 'top-left'
+  | 'top'
+  | 'top-right'
+  | 'left'
+  | 'center'
+  | 'right'
+  | 'bottom-left'
+  | 'bottom'
+  | 'bottom-right'
+
+export type BoxFade = 'top' | 'bottom'
+
+export type BoxComponent =
+  | 'div'
+  | 'section'
+  | 'article'
+  | 'aside'
+  | 'nav'
+  | 'header'
+  | 'footer'
+  | 'main'
+
 export type BoxOverflow = 'hidden' | 'visible' | 'auto'
 
 export type BoxBreakpoint = 'sm' | 'md' | 'lg' | 'xl'
@@ -70,7 +102,10 @@ export type BoxBreakpoint = 'sm' | 'md' | 'lg' | 'xl'
 export type BoxTextAlign = 'left' | 'center' | 'right'
 
 export type BoxProps = {
+  ariaLabel?: string // accessible name, for a component that is a landmark
   bg?: BoxBg // background color using theme tokens
+  component?: BoxComponent // HTML element to render as; default div
+  fade?: BoxFade // edge that dissolves into what is behind it
   grow?: boolean // flex-grow: 1
   hideAbove?: BoxBreakpoint // hidden from this breakpoint up
   hideBelow?: BoxBreakpoint // hidden below this breakpoint, a block from it on
@@ -81,6 +116,7 @@ export type BoxProps = {
   padding?: BoxPadding // uniform padding
   paddingX?: BoxPadding // horizontal padding override
   paddingY?: BoxPadding // vertical padding override
+  placement?: BoxPlacement // where an absolute box sits in its positioned parent
   position?: BoxPosition // CSS position property
   rounded?: BoxRounded // border-radius preset
   textAlign?: BoxTextAlign // text alignment

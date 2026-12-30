@@ -25,6 +25,13 @@ const COUNTER_ROOM = '1.5rem'
  */
 const FLOATING_PADDING = `((${MIN_HEIGHT} - 2px - var(--field-label-line) - var(--field-value-line)) / 2)`
 
+/** What the size's `py` takes, above and below together. */
+const VERTICAL_PADDING = {
+  lg: '1rem',
+  md: '1rem',
+  sm: '0.5rem',
+}
+
 const textarea = tv({
   defaultVariants: {
     floating: false,
@@ -86,7 +93,9 @@ const textarea = tv({
   },
 })
 
-function Textarea(textareaProperties: TextareaProps) {
+function Textarea(
+  textareaProperties: TextareaProps & React.RefAttributes<HTMLTextAreaElement>,
+) {
   const {
     size,
     value,
@@ -97,6 +106,7 @@ function Textarea(textareaProperties: TextareaProps) {
     onChange,
     maxLength,
     placeholder,
+    rows,
     id: explicitId,
     'aria-describedby': explicitDescribedBy,
     'aria-invalid': explicitInvalid,
@@ -163,7 +173,18 @@ function Textarea(textareaProperties: TextareaProps) {
       } as React.CSSProperties)
     : undefined
 
+  // The field grows with its content, which leaves the native `rows` without
+  // effect: the lines asked for are its least height.
   const fieldStyle: React.CSSProperties = {
+    ...(rows === undefined
+      ? {}
+      : {
+          minHeight: `max(4rem, calc(${rows} * 1lh + ${
+            control.labelFloating
+              ? `2 * var(--textarea-floating-padding) + var(--field-label-line)`
+              : VERTICAL_PADDING[size ?? 'md']
+          } + 2px))`,
+        }),
     ...(hasLeft
       ? {
           paddingLeft: DEFAULT_SECTION_WIDTH,
@@ -220,6 +241,7 @@ function Textarea(textareaProperties: TextareaProps) {
         data-slot="textarea"
         data-testid="textarea-field"
         id={control.id}
+        rows={rows}
         maxLength={maxLength}
         onChange={handleChange}
         // Always present, so `:placeholder-shown` tells an empty field apart

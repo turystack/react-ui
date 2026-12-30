@@ -135,6 +135,7 @@ export type FormGap = 'none' | 'sm' | 'md' | 'lg'
 export type FormProps = {
   gap?: FormGap // space between the form's direct children (Flex's scale); default md
   id?: string // the form's id, for a submit button outside it (`<Button form={id}>`)
+  noValidate?: boolean // the browser does not check the fields; the form's schema does
   onSubmit?: React.FormEventHandler<HTMLFormElement> // form submission handler
 }
 

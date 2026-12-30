@@ -120,6 +120,7 @@ describe('ColorSchemeProvider', () => {
     renderProvider('light')
 
     act(() => {
+      localStorage.setItem(STORAGE_KEY, 'dark')
       window.dispatchEvent(
         new StorageEvent('storage', {
           key: STORAGE_KEY,
@@ -137,6 +138,7 @@ describe('ColorSchemeProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Dark' }))
 
     act(() => {
+      localStorage.removeItem(STORAGE_KEY)
       window.dispatchEvent(
         new StorageEvent('storage', {
           key: STORAGE_KEY,
@@ -147,6 +149,42 @@ describe('ColorSchemeProvider', () => {
     })
 
     expect(screen.getByRole('status')).toHaveTextContent('light')
+  })
+
+  it('returns to the default when another tab clears everything', async () => {
+    renderProvider('light')
+    await userEvent.click(screen.getByRole('button', { name: 'Dark' }))
+
+    act(() => {
+      localStorage.clear()
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: null,
+          storageArea: localStorage,
+        }),
+      )
+    })
+
+    expect(screen.getByRole('status')).toHaveTextContent('light')
+  })
+
+  it('changes every provider of the page at once', async () => {
+    render(
+      <>
+        <ColorSchemeProvider>
+          <Consumer />
+        </ColorSchemeProvider>
+        <ColorSchemeProvider>
+          <Consumer />
+        </ColorSchemeProvider>
+      </>,
+    )
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Dark' })[0])
+
+    for (const status of screen.getAllByRole('status')) {
+      expect(status).toHaveTextContent('dark')
+    }
   })
 
   it('ignores a storage event for another key', async () => {

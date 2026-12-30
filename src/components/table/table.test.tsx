@@ -2198,3 +2198,75 @@ describe('Table loadingCell', () => {
     )
   })
 })
+
+describe('Table groupBy', () => {
+  const features = [
+    { group: 'For the shop', id: '1', name: 'Card machine' },
+    { group: 'For the shop', id: '2', name: 'Receipts' },
+    { group: 'For the club', id: '3', name: 'Lockers' },
+  ]
+
+  it('opens each run of rows with its group, across every column', () => {
+    render(
+      <Table
+        columns={[
+          { key: 'name', label: 'Feature' },
+          { key: 'id', label: 'Id' },
+        ]}
+        groupBy={(row) => row.group}
+        itemKey="id"
+        items={features}
+        selection="multiple"
+      />,
+    )
+
+    expect(
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent),
+    ).toEqual([
+      'For the shop',
+      'Card machine1',
+      'Receipts2',
+      'For the club',
+      'Lockers3',
+    ])
+    for (const head of screen.getAllByTestId('table-group-head')) {
+      expect(head).toHaveAttribute('colspan', '3')
+      expect(head).toHaveAttribute('scope', 'colgroup')
+    }
+  })
+
+  it('does not fire the row it opens', async () => {
+    const onRowClick = vi.fn()
+
+    render(
+      <Table
+        columns={[{ key: 'name', label: 'Feature' }]}
+        groupBy={(row) => row.group}
+        itemKey="id"
+        items={features}
+        onRowClick={onRowClick}
+      />,
+    )
+
+    await userEvent.click(screen.getByText('For the club'))
+    expect(onRowClick).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByText('Lockers'))
+    expect(onRowClick).toHaveBeenCalledWith(features[2])
+  })
+
+  it('has no such rows without it', () => {
+    render(
+      <Table
+        columns={[{ key: 'name', label: 'Feature' }]}
+        itemKey="id"
+        items={features}
+      />,
+    )
+
+    expect(screen.queryByTestId('table-group-head')).toBeNull()
+  })
+})

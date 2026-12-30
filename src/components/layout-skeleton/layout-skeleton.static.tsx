@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { COLOR_SCHEME_STORAGE_KEY } from '@/components/color-scheme-provider/color-scheme-provider.constants'
+import { colorSchemeScript } from '@/components/color-scheme-provider/color-scheme-provider.script'
 import { SIDEBAR_COOKIE_NAME } from '@/components/layout/sidebar/sidebar.constants'
 
 import { LayoutSkeleton } from './layout-skeleton'
@@ -40,15 +40,14 @@ const COVER =
 
 /**
  * Runs in the page, on its own: it is turned into text, so it may use nothing
- * from this file. It shows the frame that applies, in the person's colour
- * scheme and with the rail as they left it, and takes it away as soon as the
- * app draws its own shell, or anything there is to read (a failure, say).
+ * from this file. It shows the frame that applies, with the rail as the person
+ * left it, and takes it away as soon as the app draws its own shell, or
+ * anything there is to read (a failure, say).
  */
 function showFrame(
   rootId: string,
   frames: (LayoutSkeletonCondition | null)[],
   onlyWhen: LayoutSkeletonCondition | null,
-  schemeKey: string,
   sidebarCookie: string,
 ): void {
   function holds(condition: LayoutSkeletonCondition | null): boolean {
@@ -65,15 +64,8 @@ function showFrame(
   }
 
   try {
-    const chosen = localStorage.getItem(schemeKey)
-    const scheme =
-      chosen === 'dark' || chosen === 'light'
-        ? chosen
-        : matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light'
-
-    document.documentElement.classList.add(scheme)
+    // The app cannot open without storage: an outline over it would never leave.
+    localStorage.getItem(sidebarCookie)
 
     const shown = holds(onlyWhen)
       ? document.querySelector(
@@ -130,7 +122,6 @@ export function renderLayoutSkeleton({
     rootId,
     frames.map(({ when }) => when ?? null),
     onlyWhen ?? null,
-    COLOR_SCHEME_STORAGE_KEY,
     SIDEBAR_COOKIE_NAME,
   ]
     // `<` would let a value close the script it is written into.
@@ -147,6 +138,6 @@ export function renderLayoutSkeleton({
         ),
       )
       .join(''),
-    script: `(${showFrame.toString()})(${values})`,
+    script: `${colorSchemeScript()};(${showFrame.toString()})(${values})`,
   }
 }

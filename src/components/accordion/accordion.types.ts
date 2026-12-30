@@ -33,6 +33,8 @@
  *   jump from question to question. headingLevel (h2–h6) sets the level for
  *   every item from the root — an FAQ under a page's h1 wants h2 — and a
  *   Trigger's own headingLevel overrides it for that item
+ * - keepMounted leaves the closed answers in the HTML, hidden, so a page
+ *   drawn on the server carries them for search engines
  * - An Item's disabledReason blocks it like `disabled` and says why: the
  *   trigger stays focusable (aria-disabled, never the attribute) and does not
  *   expand, a tooltip shows the reason on hover and keyboard focus, and the
@@ -86,6 +88,7 @@ type BaseAccordionProps = {
   type: AccordionType // controls single vs multiple open behavior
   bordered?: boolean // adds border styling to the accordion container
   headingLevel?: AccordionHeadingLevel // the heading every trigger sits in (h2–h6); default 3
+  keepMounted?: boolean // closed panels stay in the page, hidden; default false
   size?: AccordionSize // trigger text and padding, panel text; default md
 }
 

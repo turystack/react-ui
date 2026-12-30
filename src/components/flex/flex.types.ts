@@ -6,7 +6,8 @@
  *
  * Behavior:
  * - direction maps to flex-direction (row, column, row-reverse, column-reverse)
- * - gap uses spacing tokens: xs (4px), sm (8px), md (16px), lg (24px), xl (32px)
+ * - gap uses spacing tokens: xs (4px), sm (8px), md (16px), lg (24px), xl (32px),
+ *   2xl (64px) and 3xl (96px), the two of a public page's bands
  * - inline renders as inline-flex instead of flex
  * - block makes the container full-width
  * - hideBelow / hideAbove show or hide the row per Tailwind breakpoint
@@ -40,7 +41,7 @@ export type FlexJustify =
 
 export type FlexAlign = 'start' | 'end' | 'center' | 'baseline' | 'stretch'
 
-export type FlexGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+export type FlexGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
 export type FlexWrap = 'wrap' | 'nowrap' | 'wrap-reverse'
 

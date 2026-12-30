@@ -8,7 +8,8 @@ import type { LayoutPadding } from '../layout.types'
  * Behavior:
  * - Sticky prop fixes footer at bottom with z-index and its own background
  * - Bordered adds top border
- * - Size: sm (40px), md (56px), lg (64px)
+ * - Size: sm (40px), md (56px), lg (64px), or auto, as tall as its content:
+ *   a public page's footer, with columns of links
  *
  * Implementation:
  * - Renders <footer> with flex layout
@@ -17,7 +18,7 @@ import type { LayoutPadding } from '../layout.types'
  * Dependencies: none
  */
 
-export type LayoutFooterSize = 'sm' | 'md' | 'lg'
+export type LayoutFooterSize = 'sm' | 'md' | 'lg' | 'auto'
 
 export type LayoutFooterProps = {
   bordered?: boolean // adds top border

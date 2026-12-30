@@ -30,6 +30,20 @@ import { TuryProvider } from '@/components/tury-provider'
 import { Form } from './form'
 
 describe('Form', () => {
+  it('hands an empty required field to onSubmit with noValidate', async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    const { container } = render(
+      <Form noValidate onSubmit={onSubmit}>
+        <Input ariaLabel="Name" required />
+        <button type="submit">Save</button>
+      </Form>,
+    )
+
+    expect(container.querySelector('form')?.noValidate).toBe(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
   it('fires onSubmit when the form is submitted', async () => {
     const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
     render(

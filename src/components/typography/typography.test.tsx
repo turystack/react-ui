@@ -6,6 +6,7 @@ import type {
   TypographyAlign,
   TypographyMaxWidth,
   TypographySize,
+  TypographyTracking,
   TypographyVariant,
   TypographyWeight,
 } from './typography.types'
@@ -380,5 +381,49 @@ describe('Typography responsive size', () => {
         typographyStyles({ sizeMd: size, sizeXl: size }).split(' '),
       ).toEqual(expect.arrayContaining([`md:text-${size}`, `xl:text-${size}`]))
     }
+  })
+})
+
+describe('Typography for a headline', () => {
+  const TRACKINGS: Record<TypographyTracking, true> = {
+    normal: true,
+    tight: true,
+    tighter: true,
+    wide: true,
+    wider: true,
+  }
+  const WIDTHS: Record<TypographyMaxWidth, true> = {
+    '2xl': true,
+    '3xl': true,
+    '4xl': true,
+    '5xl': true,
+    lg: true,
+    md: true,
+    sm: true,
+    xl: true,
+    xs: true,
+  }
+
+  it.each([
+    ['tracking', TRACKINGS],
+    ['maxWidth', WIDTHS],
+  ])('looks different for each %s', (prop, values) => {
+    const looks = Object.keys(values).map((value) =>
+      typographyStyles({ [prop]: value }),
+    )
+
+    expect(new Set(looks).size).toBe(Object.keys(values).length)
+  })
+
+  it('leaves the text as it was written, balanced or in capitals', () => {
+    render(
+      <Typography balance component="h2" uppercase>
+        For the shop
+      </Typography>,
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'For the shop' }).className,
+    ).not.toBe(typographyStyles())
   })
 })

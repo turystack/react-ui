@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 
 import { COLOR_SCHEME_STORAGE_KEY } from './color-scheme-provider.constants'
 import { ColorSchemeContext } from './color-scheme-provider.context'
@@ -18,6 +18,29 @@ function getSystemScheme(): ResolvedColorScheme {
 
 function isColorScheme(value: string | null): value is ColorScheme {
   return value === 'system' || value === 'dark' || value === 'light'
+}
+
+/** The browser tells the other tabs of a change, never the one that made it. */
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  const handleStorage = (event: StorageEvent) => {
+    // A null key is another tab clearing everything.
+    if (
+      event.storageArea === localStorage &&
+      (event.key === COLOR_SCHEME_STORAGE_KEY || event.key === null)
+    ) {
+      listener()
+    }
+  }
+
+  listeners.add(listener)
+  window.addEventListener('storage', handleStorage)
+
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', handleStorage)
+  }
 }
 
 function disableTransitionsTemporarily() {
@@ -55,18 +78,23 @@ export function ColorSchemeProvider({
   children,
   defaultColorScheme = 'system',
 }: ColorSchemeProviderProps) {
-  const [colorScheme, setColorScheme] = useState<ColorScheme>(() => {
-    const stored = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)
-    const storedIsColorScheme = isColorScheme(stored)
-    if (storedIsColorScheme) {
-      return stored
-    }
-    return defaultColorScheme
-  })
+  const colorScheme = useSyncExternalStore(
+    subscribe,
+    () => {
+      const stored = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)
+
+      return isColorScheme(stored) ? stored : defaultColorScheme
+    },
+    // The server's drawing and the first one in the browser, before the choice is read.
+    () => defaultColorScheme,
+  )
 
   const changeColorScheme = useCallback((next: ColorScheme) => {
     localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, next)
-    setColorScheme(next)
+
+    for (const listener of listeners) {
+      listener()
+    }
   }, [])
 
   useEffect(() => {
@@ -82,27 +110,6 @@ export function ColorSchemeProvider({
     mediaQuery.addEventListener('change', handleChange)
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [colorScheme])
-
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (
-        event.storageArea !== localStorage ||
-        event.key !== COLOR_SCHEME_STORAGE_KEY
-      ) {
-        return
-      }
-      const newValue = event.newValue
-      const newValueIsColorScheme = isColorScheme(newValue)
-      if (newValueIsColorScheme) {
-        setColorScheme(newValue)
-      } else {
-        setColorScheme(defaultColorScheme)
-      }
-    }
-
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
-  }, [defaultColorScheme])
 
   const value = useMemo(
     () => ({

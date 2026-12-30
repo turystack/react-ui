@@ -17,6 +17,10 @@
  *   3), so a screen reader can jump from month to month, and the group is
  *   named by it. The connector stops at the last entry of every group: the
  *   break between two periods is the heading, not a line running through it
+ * - metaPlacement="left" puts the time in a column before the line, for a day
+ *   told by the hour ("14:20"); below (default) keeps it under the title
+ * - animateOnView draws the entries in when they come into view, one after the
+ *   other, on a public page; under reduced motion they are already there
  *
  * Implementation:
  * - <Timeline>
@@ -37,8 +41,12 @@ export type TimelineStatus = 'done' | 'current' | 'pending' | 'error'
 
 export type TimelineGroupHeadingLevel = 2 | 3 | 4 | 5 | 6
 
+export type TimelineMetaPlacement = 'below' | 'left'
+
 export type TimelineProps = {
+  animateOnView?: boolean // draws the entries in as they come into view; default false
   compact?: boolean // tightens the spacing for a sidebar or a card
+  metaPlacement?: TimelineMetaPlacement // under the title or in a column at the left; default below
 }
 
 export type TimelineItemProps = {

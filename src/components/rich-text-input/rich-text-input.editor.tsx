@@ -121,6 +121,8 @@ export function RichTextInputEditor({
     autofocus: autoFocus && editable ? 'end' : false,
     content: documentOf(value),
     editable,
+    // Said out loud: where it finds Next, the engine would start without an editor.
+    immediatelyRender: true,
     editorProps: {
       attributes,
       clipboardTextParser: (text, _context, plain, view) =>

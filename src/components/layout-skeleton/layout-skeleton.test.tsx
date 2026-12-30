@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { colorSchemeScript } from '@/components/color-scheme-provider'
 import { Layout } from '@/components/layout'
 
 import { LayoutSkeleton } from './layout-skeleton'
@@ -73,6 +74,9 @@ describe.each([
     if (form === 'function') {
       const { showFrame, values } = functionOf({ ...options, rootId: 'root' })
 
+      // The scheme is a script of its own, tested beside the provider.
+      // biome-ignore lint/security/noGlobalEval: an inline script is text the page runs, and this is that text
+      window.eval(colorSchemeScript())
       showFrame(...values)
     } else {
       // biome-ignore lint/security/noGlobalEval: an inline script is text the page runs, and this is that text

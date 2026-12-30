@@ -32,6 +32,9 @@ const typographyStyles = tv({
       left: 'text-left',
       right: 'text-right',
     },
+    balance: {
+      true: 'text-balance',
+    },
     centered: {
       true: 'mx-auto',
     },
@@ -47,9 +50,14 @@ const typographyStyles = tv({
       true: 'font-mono',
     },
     maxWidth: {
+      '2xl': 'max-w-2xl',
+      '3xl': 'max-w-3xl',
+      '4xl': 'max-w-4xl',
+      '5xl': 'max-w-5xl',
       lg: 'max-w-lg',
       md: 'max-w-md',
       sm: 'max-w-sm',
+      xl: 'max-w-xl',
       xs: 'max-w-xs',
     },
     /**
@@ -149,8 +157,18 @@ const typographyStyles = tv({
     tabular: {
       true: 'tabular-nums',
     },
+    tracking: {
+      normal: 'tracking-normal',
+      tight: 'tracking-tight',
+      tighter: 'tracking-tighter',
+      wide: 'tracking-wide',
+      wider: 'tracking-wider',
+    },
     truncate: {
       true: 'inline-block max-w-full truncate',
+    },
+    uppercase: {
+      true: 'uppercase',
     },
     /**
      * `inherit` paints nothing, so the colour comes from the container — a
@@ -198,6 +216,7 @@ function toResponsive(
 
 function Typography({
   align,
+  balance,
   centered,
   component: Component = 'span',
   maxWidth,
@@ -205,6 +224,8 @@ function Typography({
   noWrap,
   size,
   tabular,
+  tracking,
+  uppercase,
   variant,
   weight,
   truncate,
@@ -217,6 +238,7 @@ function Typography({
     <Component
       className={typographyStyles({
         align,
+        balance,
         centered,
         destructive,
         maxWidth,
@@ -228,7 +250,9 @@ function Typography({
         sizeSm: sizes.sm,
         sizeXl: sizes.xl,
         tabular,
+        tracking,
         truncate,
+        uppercase,
         variant,
         weight,
       })}

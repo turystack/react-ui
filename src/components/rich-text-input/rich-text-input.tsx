@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useFormFieldControl } from '@/components/form/form.context'
 import { Skeleton } from '@/components/skeleton'
 import { useTuryMessages } from '@/components/tury-messages-provider'
+import { useIsHydrated } from '@/internal/use-is-hydrated'
 import { axes } from '@/support/utils'
 
 import { styles } from './rich-text-input.shared'
@@ -93,6 +94,9 @@ function RichTextInput({
     onChange?.(next)
   }
 
+  // The engine edits a real page, so a server draws the field's outline.
+  const isHydrated = useIsHydrated()
+
   function handleBlur(event: React.FocusEvent<HTMLDivElement>) {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       onBlur?.()
@@ -122,24 +126,28 @@ function RichTextInput({
       }
     >
       <Suspense fallback={<RichTextInputSkeleton />}>
-        <Editor
-          ariaLabel={ariaLabel}
-          autoFocus={autoFocus}
-          describedBy={control.describedBy}
-          disabled={disabled}
-          id={explicitId}
-          invalid={control.invalid}
-          labelledBy={ariaLabel ? undefined : control.labelledBy}
-          lang={lang}
-          onChange={handleChange}
-          placeholder={placeholder}
-          readOnly={readOnly}
-          ref={ref}
-          required={required}
-          size={size}
-          testId={testId}
-          value={current ?? ''}
-        />
+        {isHydrated ? (
+          <Editor
+            ariaLabel={ariaLabel}
+            autoFocus={autoFocus}
+            describedBy={control.describedBy}
+            disabled={disabled}
+            id={explicitId}
+            invalid={control.invalid}
+            labelledBy={ariaLabel ? undefined : control.labelledBy}
+            lang={lang}
+            onChange={handleChange}
+            placeholder={placeholder}
+            readOnly={readOnly}
+            ref={ref}
+            required={required}
+            size={size}
+            testId={testId}
+            value={current ?? ''}
+          />
+        ) : (
+          <RichTextInputSkeleton />
+        )}
       </Suspense>
       {name === undefined ? null : (
         <input

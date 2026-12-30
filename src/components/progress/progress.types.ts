@@ -14,6 +14,9 @@
  * - ariaLabel names the progressbar when there is no visible label, and wins
  *   over the visible label when both are given
  * - Smooth transition on value changes
+ * - animateOnView fills the bar when it comes into view, for a public page;
+ *   its value is announced from the start, and under reduced motion the bar is
+ *   already filled
  *
  * Implementation:
  * - Base UI Progress primitive for accessibility (role="progressbar")
@@ -29,6 +32,7 @@ import type { WithLabelProps } from '@/components/label'
 export type ProgressSize = 'sm' | 'md' | 'lg'
 
 export type ProgressProps = WithLabelProps<{
+  animateOnView?: boolean // fills up when it comes into view; default false
   ariaLabel?: string // accessible name of the progressbar; wins over the visible label
   value?: number // current progress value (0-100)
   defaultValue?: number // uncontrolled initial value

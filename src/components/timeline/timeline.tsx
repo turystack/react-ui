@@ -1,5 +1,14 @@
-import { createContext, type PropsWithChildren, useContext, useId } from 'react'
+import {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useId,
+  useMemo,
+} from 'react'
 import { tv } from 'tailwind-variants'
+
+import { REVEAL_FAILSAFE } from '@/components/reveal/reveal.shared'
+import { useInView } from '@/internal/use-in-view'
 
 import type {
   TimelineGroupProps,
@@ -31,11 +40,41 @@ export const styles = tv({
     title: 'timeline-title font-medium text-foreground text-sm',
   },
   variants: {
+    animateOnView: {
+      true: {
+        connector:
+          'origin-top transition-transform duration-700 ease-out motion-reduce:transition-none',
+        marker:
+          'transition-transform duration-500 ease-out motion-reduce:transition-none',
+      },
+    },
     compact: {
       true: {
         body: 'pb-3',
         group: 'pb-3',
         groupLabel: 'mb-2',
+      },
+    },
+    held: {
+      true: {
+        connector:
+          'scale-y-0 motion-reduce:scale-y-100 noscript:scale-y-100 print:scale-y-100',
+        marker:
+          'scale-0 motion-reduce:scale-100 noscript:scale-100 print:scale-100',
+      },
+    },
+    late: {
+      true: {
+        connector: REVEAL_FAILSAFE,
+        marker: REVEAL_FAILSAFE,
+      },
+    },
+    metaPlacement: {
+      below: {},
+      // The column of the time, the gap after it, and then the line.
+      left: {
+        connector: 'left-[4.1875rem]',
+        meta: 'mt-1 w-12 shrink-0 text-right tabular-nums',
       },
     },
     status: {
@@ -57,24 +96,44 @@ export const styles = tv({
 })
 
 /**
- * `compact` is the root's decision and the item's spacing, so it travels by
- * context. It used to be read only where it was declared: the root computed a
+ * What the root decides and the item draws, so it travels by context.
+ * It used to be read only where it was declared: the root computed a
  * `body` class it never rendered, and every item rebuilt its own spacing
  * without it — the prop was accepted, documented, and did nothing.
  */
-const CompactContext = createContext(false)
+const TimelineContext = createContext<Required<TimelineProps>>({
+  animateOnView: false,
+  compact: false,
+  metaPlacement: 'below',
+})
 
-function TimelineRoot({ children, compact }: PropsWithChildren<TimelineProps>) {
+/** The wait between two entries that come into view together. */
+const STEP_MILLISECONDS = 150
+
+function TimelineRoot({
+  animateOnView = false,
+  children,
+  compact = false,
+  metaPlacement = 'below',
+}: PropsWithChildren<TimelineProps>) {
+  const value = useMemo(
+    () => ({
+      animateOnView,
+      compact,
+      metaPlacement,
+    }),
+    [animateOnView, compact, metaPlacement],
+  )
   const { root } = styles({
     compact,
   })
 
   return (
-    <CompactContext value={Boolean(compact)}>
+    <TimelineContext value={value}>
       <div className={root()} data-testid="timeline">
         {children}
       </div>
-    </CompactContext>
+    </TimelineContext>
   )
 }
 
@@ -85,7 +144,12 @@ function TimelineItem({
   status = 'pending',
   title,
 }: PropsWithChildren<TimelineItemProps>) {
-  const compact = useContext(CompactContext)
+  const context = useContext(TimelineContext)
+  const { animateOnView, compact, metaPlacement } = context
+  const { index, ref, state } = useInView<HTMLDivElement>({
+    enabled: animateOnView,
+    group: context,
+  })
   const {
     body,
     connector,
@@ -95,25 +159,45 @@ function TimelineItem({
     meta: metaSlot,
     title: titleSlot,
   } = styles({
+    animateOnView,
     compact,
+    held: state !== 'shown',
+    late: state === 'idle',
+    metaPlacement,
     status,
   })
+  const wait =
+    index > 0
+      ? {
+          transitionDelay: `${index * STEP_MILLISECONDS}ms`,
+        }
+      : undefined
+  const metaColumn = metaPlacement === 'left'
+  const metaText =
+    meta || metaColumn ? (
+      <span className={metaSlot()} data-testid="timeline-meta">
+        {meta}
+      </span>
+    ) : null
 
   return (
-    <div className={item()} data-status={status} data-testid="timeline-item">
-      <span aria-hidden="true" className={connector()} />
-      <span className={marker()} data-testid="timeline-marker">
+    <div
+      className={item()}
+      data-reveal={animateOnView ? state : undefined}
+      data-status={status}
+      data-testid="timeline-item"
+      ref={ref}
+    >
+      {metaColumn ? metaText : null}
+      <span aria-hidden="true" className={connector()} style={wait} />
+      <span className={marker()} data-testid="timeline-marker" style={wait}>
         {icon}
       </span>
       <div className={body()}>
         <span className={titleSlot()} data-testid="timeline-title">
           {title}
         </span>
-        {meta ? (
-          <span className={metaSlot()} data-testid="timeline-meta">
-            {meta}
-          </span>
-        ) : null}
+        {metaColumn ? null : metaText}
         {children ? <div className={content()}>{children}</div> : null}
       </div>
     </div>
@@ -130,7 +214,7 @@ function TimelineGroup({
   headingLevel = 3,
   label,
 }: PropsWithChildren<TimelineGroupProps>) {
-  const compact = useContext(CompactContext)
+  const { compact } = useContext(TimelineContext)
   const labelId = useId()
   const { group, groupItems, groupLabel } = styles({
     compact,

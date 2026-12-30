@@ -18,8 +18,8 @@ export default defineConfig({
        * hook backed by it came back null. Naming the path collapses both
        * copies onto the one this package already depends on directly.
        *
-       * Nothing here is about server rendering: it is module resolution, and
-       * this product renders in a browser only.
+       * Nothing here is about server rendering, which `tests/server` covers:
+       * it is module resolution.
        */
       'usehooks-ts': path.resolve(__dirname, './node_modules/usehooks-ts'),
     },

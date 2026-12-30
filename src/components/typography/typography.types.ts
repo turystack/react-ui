@@ -26,6 +26,12 @@
  * - tabular: every digit takes the same width (font-variant-numeric:
  *   tabular-nums), so a column of figures or a KPI that ticks keeps its
  *   digits aligned and does not jitter as the value changes
+ * - balance: evens the lines of a headline out, so its last one is not a
+ *   single word; for a title of a few lines, not for a paragraph
+ * - tracking: the space between letters — tight for a large headline, wide
+ *   for a short uppercase label
+ * - uppercase: a short label over a title; the text stays as it was written
+ *   for a screen reader and a copy
  * - mono: the theme's monospace face (font-mono, read from `--font-mono`)
  *   for a business identifier — a protocol, an order or delivery code, a
  *   plate — so look-alike characters (0/O, 1/l) read apart; a label or a
@@ -80,7 +86,23 @@ export type TypographyVariant = 'default' | 'muted' | 'primary' | 'inherit'
 
 export type TypographyAlign = 'left' | 'center' | 'right'
 
-export type TypographyMaxWidth = 'xs' | 'sm' | 'md' | 'lg'
+export type TypographyMaxWidth =
+  | 'xs'
+  | 'sm'
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | '2xl'
+  | '3xl'
+  | '4xl'
+  | '5xl'
+
+export type TypographyTracking =
+  | 'tighter'
+  | 'tight'
+  | 'normal'
+  | 'wide'
+  | 'wider'
 
 export type TypographyWeight =
   | 'thin'
@@ -107,6 +129,7 @@ export type TypographyComponent =
 
 export type TypographyProps = {
   align?: TypographyAlign // text alignment
+  balance?: boolean // evens out the lines of a headline
   centered?: boolean // centers the text block when maxWidth is set
   component?: TypographyComponent // HTML element to render as (polymorphic)
   maxWidth?: TypographyMaxWidth // maximum readable text width
@@ -117,5 +140,7 @@ export type TypographyProps = {
   noWrap?: boolean // keeps the text on one line, without clipping it
   tabular?: boolean // equal-width digits for figures, KPIs and table columns
   mono?: boolean // monospace face (--font-mono) for codes, protocols, ids
+  tracking?: TypographyTracking // space between letters
+  uppercase?: boolean // drawn in capitals, for a short label
   destructive?: boolean // applies destructive (error) text color
 }

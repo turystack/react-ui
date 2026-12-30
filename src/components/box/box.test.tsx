@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Box } from './box'
+import type { BoxComponent, BoxPlacement } from './box.types'
 
 describe('Box', () => {
   it('renders its children inside the box root', () => {
@@ -393,5 +394,120 @@ describe('Box responsive show/hide', () => {
     render(<Box>Always</Box>)
 
     expect(screen.getByTestId('box-root').className).not.toMatch(/hidden/)
+  })
+})
+
+const PLACEMENTS: Record<BoxPlacement, true> = {
+  bottom: true,
+  'bottom-left': true,
+  'bottom-right': true,
+  center: true,
+  fill: true,
+  left: true,
+  right: true,
+  top: true,
+  'top-left': true,
+  'top-right': true,
+}
+
+const COMPONENTS: Record<BoxComponent, true> = {
+  article: true,
+  aside: true,
+  div: true,
+  footer: true,
+  header: true,
+  main: true,
+  nav: true,
+  section: true,
+}
+
+describe('Box placement', () => {
+  it('has a place of its own for each value', () => {
+    render(
+      (Object.keys(PLACEMENTS) as BoxPlacement[]).map((placement) => (
+        <Box key={placement} placement={placement} position="absolute">
+          {placement}
+        </Box>
+      )),
+    )
+
+    expect(
+      new Set(screen.getAllByTestId('box-root').map((box) => box.className))
+        .size,
+    ).toBe(Object.keys(PLACEMENTS).length)
+  })
+
+  it('is read only when the box is absolute', () => {
+    render(
+      <>
+        <Box placement="center">Placed</Box>
+        <Box>Not placed</Box>
+      </>,
+    )
+    const [placed, plain] = screen.getAllByTestId('box-root')
+
+    expect(placed.className).toBe(plain.className)
+  })
+})
+
+describe('Box component', () => {
+  it.each(Object.keys(COMPONENTS) as BoxComponent[])(
+    'renders a %s',
+    (component) => {
+      render(<Box component={component}>Plans</Box>)
+
+      expect(screen.getByTestId('box-root').tagName).toBe(
+        component.toUpperCase(),
+      )
+    },
+  )
+
+  it('names a landmark', () => {
+    render(
+      <Box ariaLabel="Plans" component="section">
+        Monthly
+      </Box>,
+    )
+
+    expect(screen.getByRole('region', { name: 'Plans' })).toHaveTextContent(
+      'Monthly',
+    )
+  })
+
+  it('pins a sticky landmark below the header, as it does a div', () => {
+    render(
+      <>
+        <header
+          ref={(element) => {
+            if (element) {
+              element.style.position = 'sticky'
+              element.getBoundingClientRect = () => new DOMRect(0, 0, 100, 72)
+            }
+          }}
+        />
+        <Box component="nav" offset="header" position="sticky">
+          Filters
+        </Box>
+      </>,
+    )
+
+    expect(screen.getByTestId('box-root').style.top).toBe('72px')
+  })
+})
+
+describe('Box fade', () => {
+  it('dissolves a different edge for each value', () => {
+    render(
+      <>
+        <Box>None</Box>
+        <Box fade="bottom">Bottom</Box>
+        <Box fade="top">Top</Box>
+      </>,
+    )
+
+    expect(
+      new Set(screen.getAllByTestId('box-root').map((box) => box.className))
+        .size,
+    ).toBe(3)
   })
 })

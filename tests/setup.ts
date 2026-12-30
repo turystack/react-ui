@@ -6,6 +6,11 @@ import { afterEach, beforeAll, vi } from 'vitest'
 afterEach(cleanup)
 
 beforeAll(() => {
+  // A test of what a server draws has no page to complete.
+  if (typeof window === 'undefined') {
+    return
+  }
+
   // jsdom ships no layout engine, so the observers and the media query that
   // every overlay, positioner and scroll-locked surface reads come back
   // undefined and the component crashes before its contract can be asserted.

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Form } from '@/components/form'
@@ -282,5 +283,22 @@ describe('Textarea floating label', () => {
 
   it('makes up for the line its counter takes', () => {
     expect(geometry(true)).toContain('1.5rem')
+  })
+
+  it('hands the native field to a ref', () => {
+    const field = createRef<HTMLTextAreaElement>()
+
+    render(<Textarea ariaLabel="Message" ref={field} />)
+
+    expect(field.current).toBe(screen.getByRole('textbox', { name: 'Message' }))
+  })
+
+  it('is at least as tall as the lines asked for', () => {
+    const { rerender } = render(<Textarea ariaLabel="Notes" rows={4} />)
+    const field = screen.getByRole('textbox')
+    expect(field.style.minHeight).toContain('4 * 1lh')
+
+    rerender(<Textarea ariaLabel="Notes" />)
+    expect(field.style.minHeight).toBe('')
   })
 })

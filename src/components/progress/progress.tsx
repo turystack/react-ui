@@ -3,6 +3,8 @@ import { useId, useState } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Label } from '@/components/label'
+import { REVEAL_FAILSAFE } from '@/components/reveal/reveal.shared'
+import { useInView } from '@/internal/use-in-view'
 import { axes } from '@/support/utils'
 
 import type { ProgressProps } from './progress.types'
@@ -27,6 +29,23 @@ const progressStyles = tv({
       'progress-track relative w-full overflow-hidden rounded-full bg-muted',
   },
   variants: {
+    animateOnView: {
+      true: {
+        indicator:
+          'origin-left transition-[width,scale] [transition-duration:300ms,900ms] motion-reduce:transition-none',
+      },
+    },
+    held: {
+      true: {
+        indicator:
+          'scale-x-0 motion-reduce:scale-x-100 noscript:scale-x-100 print:scale-x-100',
+      },
+    },
+    late: {
+      true: {
+        indicator: REVEAL_FAILSAFE,
+      },
+    },
     size: {
       lg: {
         track: 'h-6',
@@ -42,18 +61,25 @@ const progressStyles = tv({
 })
 
 function Progress({
+  animateOnView = false,
   ariaLabel,
   value,
   defaultValue,
   size,
   label,
 }: ProgressProps) {
+  const { ref, state } = useInView<HTMLDivElement>({
+    enabled: animateOnView,
+  })
   const {
     root,
     label: labelCls,
     track,
     indicator,
   } = progressStyles({
+    animateOnView,
+    held: state !== 'shown',
+    late: state === 'idle',
     size,
   })
 
@@ -85,7 +111,9 @@ function Progress({
       {...axes(progressStyles, {
         size,
       })}
+      data-reveal={animateOnView ? state : undefined}
       data-testid="progress-root"
+      ref={ref}
       value={value ?? uncontrolledValue}
     >
       {labelText && (

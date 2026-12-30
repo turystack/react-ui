@@ -121,7 +121,7 @@ describe.each(['start', 'end', 'center', 'baseline', 'stretch'] as const)(
   },
 )
 
-describe.each(['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const)(
+describe.each(['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const)(
   'Flex gap %s',
   (gap) => {
     it('keeps its children reachable', () => {

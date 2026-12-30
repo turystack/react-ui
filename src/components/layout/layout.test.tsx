@@ -528,6 +528,12 @@ describe('Layout.Header sections', () => {
 })
 
 describe('Layout.Footer', () => {
+  it('is as tall as its content for the footer of a public page', () => {
+    render(<Layout.Footer size="auto">Columns of links</Layout.Footer>)
+
+    expect(screen.getByRole('contentinfo')).toHaveAttribute('data-size', 'auto')
+  })
+
   it('exposes a contentinfo landmark carrying its content', () => {
     render(<Layout.Footer>All rights reserved</Layout.Footer>)
 

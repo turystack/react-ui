@@ -255,6 +255,23 @@
     --shadow-2xl: var(--elevation-2xl);
 }
 
+/* Reveal and TextReveal: shows what is still held when the scripts are late. */
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+}
+
+/* Float: up by the distance its root sets, and back. */
+@keyframes float-drift {
+  50% {
+    translate: 0 calc(var(--float-distance) * -1);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
