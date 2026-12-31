@@ -506,3 +506,24 @@
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"].toast-warning {
   @apply border-l-warning;
 }
+
+/*
+ * What the browser fills in by itself. It paints the field light blue with
+ * black text, over the theme and with `!important`, so no background set here
+ * is applied. A transition is: it holds the field's own background, whatever
+ * the variant, and only the text needs its colour said. Outside any layer, as
+ * the field's own transition is a utility.
+ */
+:is(input, select, textarea):autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition:
+    background-color 100000000s step-end,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+/* Filled before the first paint there is nothing to hold: the browser's dark blue, not its light one. */
+.dark :is(input, select, textarea):autofill {
+  color-scheme: dark;
+}
