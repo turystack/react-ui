@@ -659,3 +659,13 @@ describe('DateTimeInput in the app locale', () => {
     expect(screen.getByRole('textbox')).toHaveValue('03/04/2026 09:15')
   })
 })
+
+it('opens as wide as the field, but never wider than a calendar needs', async () => {
+  render(<DateTimeInput value={JAN_15_1430} />)
+  await userEvent.click(screen.getByRole('textbox'))
+
+  expect(await screen.findByRole('dialog')).toHaveClass(
+    'w-(--anchor-width)',
+    'max-w-80',
+  )
+})

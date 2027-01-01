@@ -500,3 +500,13 @@ describe('DateInput in the app locale', () => {
     )
   })
 })
+
+it('opens as wide as the field, but never wider than a calendar needs', async () => {
+  render(<DateInput value={JAN_15} />)
+  await userEvent.click(screen.getByRole('textbox'))
+
+  expect(await screen.findByRole('dialog')).toHaveClass(
+    'w-(--anchor-width)',
+    'max-w-80',
+  )
+})

@@ -193,8 +193,9 @@ function DateTimeInput({
     The calendar button and the clear button are siblings on either side of
     the field, each a real <button> with its own name — nothing interactive
     sits inside anything else. The popup is anchored to the field, not to the
-    small button that opens it, so it still opens under the whole field and
-    matches its width.
+    small button that opens it, so it opens at the start of the field and
+    matches its width up to 20rem: the days are square, so a wider calendar
+    would also be taller than the room left on screen.
   */
   return (
     <ComposedInput
@@ -252,7 +253,7 @@ function DateTimeInput({
           }
           onOpenChange={handleOpenChange}
           open={open}
-          popupClassName="date-time-input-popup overflow-hidden p-0"
+          popupClassName="date-time-input-popup max-w-80 overflow-hidden p-0"
           side="bottom"
           sideOffset={8}
           width="trigger"
